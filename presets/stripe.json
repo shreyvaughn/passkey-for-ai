@@ -1,0 +1,85 @@
+{
+  "name": "stripe",
+  "description": "Stripe MCP servers (any name containing stripe), the Stripe CLI, Stripe SDKs and api.stripe.com. Money-out, deletes, keys, webhooks and account changes are blocked outright. Everything else that touches your account asks for Touch ID.",
+  "rules": [
+    {
+      "name": "stripe-account-tools",
+      "tool": "mcp__.*stripe.*__(atlas_company_formation|manage_stripe_accounts)",
+      "action": "block",
+      "reason": "creating Stripe accounts or changing account permissions"
+    },
+    {
+      "name": "stripe-money-out",
+      "tool": "mcp__.*stripe.*__(?!stripe_api_read$).*",
+      "field": "stripe_api_operation_id",
+      "pattern": "refund|payout|transfer|topup|reversal|CreditNote|Dispute|InvoicePay|MarkUncollectible|BalanceTransaction|CashBalance|FundingInstructions|Coupon|PromotionCode|Delete|ApiKey|WebhookEndpoint|^PostAccount|Capability|ExternalAccount|BankAccount|Persons|Treasury|Issuing|Climate|PaymentMethodConfiguration|Apps|Reporting",
+      "action": "block",
+      "reason": "money out, deletes, API keys, webhooks or account-level changes"
+    },
+    {
+      "name": "stripe-money-out-tools",
+      "tool": "mcp__.*stripe.*__(?!(list|get|search|retrieve|fetch)_)\\w*(refund|payout|transfer|topup|reversal|credit_note|dispute|delete|cancel|coupon|promotion|api_key|webhook|bank|person|treasury|issuing|capability)\\w*",
+      "action": "block",
+      "reason": "money out, deletes, cancellations, API keys or webhooks through a Stripe tool"
+    },
+    {
+      "name": "stripe-large-amount",
+      "tool": "mcp__.*stripe.*__(?!stripe_api_read$).*",
+      "max": { "keys": ["*amount*"], "limit": 100000 },
+      "action": "block",
+      "reason": "an amount over $1,000, or an amount that could not be read (raise the limit if you bill more)"
+    },
+    {
+      "name": "stripe-shell-live-key",
+      "tool": "Bash",
+      "pattern": "\\b(sk|rk)_live_",
+      "action": "block",
+      "reason": "a live Stripe secret key in a shell command"
+    },
+    {
+      "name": "stripe-shell-money-out",
+      "tool": "Bash",
+      "pattern": [
+        "\\bstripe\\b|stripe\\.com|\\bSTRIPE_(SECRET|API|KEY)",
+        "refund|payout|transfer|topup|reversal|credit_?note|dispute|external_account|bank_account|api_key|webhook_endpoint|/v1/accounts|treasury|issuing|(-X|--request)\\W*delete|\\sdelete\\b|\\.del\\("
+      ],
+      "action": "block",
+      "reason": "money out, deletes or account changes through the Stripe CLI, an SDK or the API"
+    },
+    {
+      "name": "stripe-mcp",
+      "tool": "mcp__.*stripe.*__(?!(search_stripe_documentation|stripe_api_search|stripe_api_details|send_stripe_feedback)$).*",
+      "field": "stripe_api_operation_id",
+      "action": "auth",
+      "describe": {
+        "Get*": "read Stripe data (no changes)",
+        "PostCustomers": "create a Stripe customer",
+        "PostInvoices": "create a draft invoice",
+        "PostInvoiceitems": "add a line to an invoice",
+        "PostInvoicesInvoiceFinalize": "finalize an invoice (makes the pay link)",
+        "PostInvoicesInvoiceSend": "email an invoice to the customer",
+        "PostInvoicesInvoiceVoid": "void an invoice",
+        "PostPaymentLinks": "create a payment link",
+        "PostProducts": "create a product",
+        "PostPrices": "create a price"
+      },
+      "amount": { "keys": ["*amount*"], "divisor": 100, "prefix": "$" },
+      "live_flag": "livemode"
+    },
+    {
+      "name": "stripe-customer-facing",
+      "tool": "mcp__.*stripe.*__.*",
+      "field": "stripe_api_operation_id",
+      "pattern": "Finalize|Send|PaymentLinks|CheckoutSessions|Subscriptions|Void|Quotes",
+      "action": "auth",
+      "always_ask": true
+    },
+    {
+      "name": "stripe-shell",
+      "tool": "Bash",
+      "pattern": "\\bstripe\\b|stripe\\.com|\\bSTRIPE_(SECRET|API|KEY)",
+      "action": "auth",
+      "describe": { "*": "run a Stripe terminal command: {value}" }
+    }
+  ]
+}

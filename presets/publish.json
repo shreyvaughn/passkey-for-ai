@@ -1,0 +1,14 @@
+{
+  "name": "publish",
+  "description": "Anything that ships to the public: package publishes, production deploys, and releases. Always asks, even inside an approval window.",
+  "rules": [
+    {
+      "name": "publish",
+      "tool": "Bash",
+      "pattern": "\\b(npm|pnpm|yarn)\\s+publish\\b|\\bcargo\\s+publish\\b|\\btwine\\s+upload\\b|\\bvercel\\b.*--prod\\b|\\bfly\\s+deploy\\b|\\bwrangler\\s+(deploy|publish)\\b|\\bgh\\s+release\\s+create\\b|\\bterraform\\s+apply\\b|\\bkubectl\\s+(apply|delete)\\b",
+      "action": "auth",
+      "always_ask": true,
+      "describe": { "*": "publish or deploy: {value}" }
+    }
+  ]
+}

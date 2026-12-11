@@ -1,0 +1,6 @@
+{
+  "mode": "per-call",
+  "window_minutes": 15,
+  "presets": ["git"],
+  "rules": []
+}

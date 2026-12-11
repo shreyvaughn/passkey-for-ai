@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img" aria-label="Terminal showing Passkey for Claude blocking, prompting and allowing Claude tool calls">
+  <rect width="760" height="300" rx="12" fill="#1e1e2e"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+  <text x="380" y="24" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#6c7086">claude</text>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13">
+    <text x="24" y="62" fill="#cdd6f4">⏺ stripe - stripe_api_write (PostRefunds)</text>
+    <text x="24" y="84" fill="#f38ba8">  ⎿ Blocked by passkey (money out, deletes, API keys, webhooks or</text>
+    <text x="24" y="102" fill="#f38ba8">    account-level changes). This action is never allowed from Claude.</text>
+    <text x="24" y="138" fill="#cdd6f4">⏺ stripe - stripe_api_write (PostPaymentLinks)</text>
+    <text x="24" y="160" fill="#f9e2af">  ⎿ Touch ID: create a payment link for $100.00 (LIVE)</text>
+    <text x="24" y="178" fill="#a6e3a1">    approved</text>
+    <text x="24" y="214" fill="#cdd6f4">⏺ Bash(git push -u origin feat/invoices)</text>
+    <text x="24" y="236" fill="#a6e3a1">  ⎿ allowed: inside your 15 min window for this session</text>
+    <text x="24" y="272" fill="#cdd6f4">⏺ Bash(npm test)</text>
+    <text x="24" y="290" fill="#6c7086">  ⎿ no rule matched, runs normally</text>
+  </g>
+</svg>

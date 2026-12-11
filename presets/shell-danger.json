@@ -1,0 +1,36 @@
+{
+  "name": "shell-danger",
+  "description": "Wiping your home folder or a disk is blocked. Other recursive deletes, sudo and data-destroying database commands ask for Touch ID.",
+  "rules": [
+    {
+      "name": "wipe",
+      "tool": "Bash",
+      "pattern": "\\brm(\\s+-\\S+)*\\s+(-[a-z]*r[a-z]*|--recursive)\\b[^;&|\\n]*?\\s(/|~|\\$HOME|/Users/[^/\\s]+)/?\\*?(\\s|$|[;&|)])|\\bdiskutil\\s+(erase\\w*|zero\\w*|secureErase|partitionDisk)\\b|\\bmkfs\\b",
+      "action": "block",
+      "reason": "deleting your home folder or the whole disk, or erasing a drive"
+    },
+    {
+      "name": "recursive-delete",
+      "tool": "Bash",
+      "pattern": "\\brm(\\s+-\\S+)*\\s+(-[a-z]*r[a-z]*|--recursive)\\b",
+      "action": "auth",
+      "describe": { "*": "delete recursively: {value}" }
+    },
+    {
+      "name": "sudo",
+      "tool": "Bash",
+      "pattern": "(?m)(^|[;&|(`\\s/=])(sudo|doas)(\\s|$)",
+      "action": "auth",
+      "always_ask": true,
+      "describe": { "*": "run as root: {value}" }
+    },
+    {
+      "name": "destroy-data",
+      "tool": "Bash|mcp__.*",
+      "pattern": "\\bdrop(\\s|/\\*.*?\\*/)+(database|schema|table)\\b|\\btruncate(\\s|/\\*.*?\\*/)+table\\b|\\bdocker[\\s-]compose\\b[^;&|\\n]*\\sdown\\b[^;&|\\n]*\\s(-[a-z]*v[a-z]*|--volumes)\\b|\\bdocker\\s+volume\\s+(rm|prune)\\b|\\bdocker\\s+system\\s+prune\\b[^;&|\\n]*--volumes",
+      "action": "auth",
+      "always_ask": true,
+      "describe": { "*": "destroy data: {value}" }
+    }
+  ]
+}

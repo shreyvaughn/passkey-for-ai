@@ -1,0 +1,56 @@
+{
+  "name": "git",
+  "description": "Force pushes to main are blocked. Pushes to main, to HEAD or every branch, pushes that name no branch, and any git alias that runs a push ask for Touch ID. Pushing a named branch passes.",
+  "rules": [
+    {
+      "name": "git-force-push-main",
+      "tool": "Bash",
+      "scope": "command",
+      "pattern": [
+        "\\bgit(\\s+(-C|-c|--git-dir|--work-tree|--namespace|--exec-path|--config-env)(\\s+|=)\\S+|\\s+--?[a-z][a-z-]*)*\\s+push\\b",
+        "--force\\b|--force-with-lease\\b|--force-if-includes\\b|--mirror\\b|--delete\\b|\\s-[a-z]*[fd][a-z]*\\b|\\s\\+\\S|\\s:\\S",
+        "(^|[\\s:/])(main|master)($|\\s)|\\s--mirror\\b"
+      ],
+      "action": "block",
+      "reason": "force pushing to main, or deleting it"
+    },
+    {
+      "name": "git-push-main",
+      "tool": "Bash",
+      "scope": "command",
+      "pattern": [
+        "\\bgit(\\s+(-C|-c|--git-dir|--work-tree|--namespace|--exec-path|--config-env)(\\s+|=)\\S+|\\s+--?[a-z][a-z-]*)*\\s+push\\b",
+        "(^|[\\s:/])(main|master)($|\\s)"
+      ],
+      "action": "auth",
+      "describe": { "*": "push to main: {value}" }
+    },
+    {
+      "name": "git-push-no-branch",
+      "tool": "Bash",
+      "scope": "command",
+      "pattern": "\\bgit(\\s+(-C|-c|--git-dir|--work-tree|--namespace|--exec-path|--config-env)(\\s+|=)\\S+|\\s+--?[a-z][a-z-]*)*\\s+push\\b(?!(?:\\s+(?:-o|--push-option|--repo|--receive-pack|--exec)\\s+\\S+|\\s+-\\S+)*+(\\s+[^-\\s]\\S*(?:\\s+(?:-o|--push-option|--repo|--receive-pack|--exec)\\s+\\S+|\\s+-\\S+)*+){2})",
+      "action": "auth",
+      "describe": { "*": "push without naming a branch: {value}" }
+    },
+    {
+      "name": "git-push-symbolic",
+      "tool": "Bash",
+      "scope": "command",
+      "pattern": [
+        "\\bgit(\\s+(-C|-c|--git-dir|--work-tree|--namespace|--exec-path|--config-env)(\\s+|=)\\S+|\\s+--?[a-z][a-z-]*)*\\s+push\\b",
+        "(^|\\s)\\+?(HEAD|@)($|\\s|:)|\\*|\\s--(all|branches)\\b"
+      ],
+      "action": "auth",
+      "describe": { "*": "push the current branch or every branch: {value}" }
+    },
+    {
+      "name": "git-alias-push",
+      "tool": "Bash",
+      "scope": "command",
+      "pattern": "\\bgit\\b[^;&|\\n]*\\balias\\.[^\\s=]+(\\s+|=)[^;&|\\n]*\\bpush\\b",
+      "action": "auth",
+      "describe": { "*": "run a git alias that pushes: {value}" }
+    }
+  ]
+}
